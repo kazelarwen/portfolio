@@ -1,0 +1,78 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-body: var(--type-raleway), sans-serif;
+  --font-heading: var(--type-nunito), sans-serif;
+  --color-page: #0a0510;
+  --color-ink: #f3eef8;
+  --color-secondary: #a89bb8;
+  --color-muted: #9888ac;
+  --color-purple: #a855f7;
+  --color-purple-dark: #7c3aed;
+  --color-pink: #e879f9;
+  --color-border: rgb(168 85 247 / 0.35);
+  --color-card: rgb(168 85 247 / 0.04);
+}
+
+:root {
+  --accent-gradient: linear-gradient(90deg, #a855f7, #e879f9);
+}
+
+@layer base {
+  html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+  body { @apply bg-page font-body text-ink; line-height: 1.6; }
+  h1, h2, h3 { @apply font-heading; }
+  :focus-visible { outline: 2px solid #e879f9; outline-offset: 4px; }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+  }
+}
+
+@utility gradient-text {
+  background: var(--accent-gradient);
+  background-clip: text;
+  color: transparent;
+}
+
+@utility accent-button {
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-[10px] px-5 font-heading font-bold text-page motion-safe:transition-[transform,box-shadow] motion-safe:duration-200 motion-safe:hover:-translate-y-0.5;
+  background: var(--accent-gradient);
+  &:hover { box-shadow: 0 8px 24px rgb(168 85 247 / 0.35); }
+}
+
+@utility hero-backdrop {
+  background:
+    radial-gradient(circle at 50% 0%, rgb(168 85 247 / 0.12), transparent 60%),
+    radial-gradient(ellipse 700px 500px at 50% 20%, rgb(124 58 237 / 0.35), transparent 70%),
+    linear-gradient(180deg, #150a24 0%, #0a0510 55%);
+}
+
+@utility contact-input {
+  @apply w-full min-w-0 border-b border-border bg-transparent px-0.5 py-2 text-base placeholder:text-muted focus:border-purple sm:text-sm;
+}
+
+.timeline { view-timeline: --projects-scroll block; }
+
+.timeline-track {
+  background: linear-gradient(180deg, rgb(168 85 247 / 0.15), rgb(168 85 247 / 0.55), rgb(168 85 247 / 0.15));
+}
+
+.timeline-dot {
+  background: var(--accent-gradient);
+  box-shadow: 0 0 18px rgb(232 121 249 / 0.8), 0 0 4px white;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .timeline-dot {
+      animation: travel-dot auto linear both;
+      animation-timeline: --projects-scroll;
+      animation-range: cover 0% cover 100%;
+    }
+  }
+}
+
+@keyframes travel-dot {
+  from { top: 0; }
+  to { top: calc(100% - 18px); }
+}
