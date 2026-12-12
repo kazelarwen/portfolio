@@ -28,7 +28,6 @@ html { scroll-padding-top: calc(var(--header) + 12px); }
 body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-inter), sans-serif; }
 a, button, summary { -webkit-tap-highlight-color: transparent; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
-button, summary { cursor: pointer; }
 h1, h2, h3 { font-family: var(--font-space), sans-serif; font-weight: 700; }
 h2 { font-size: clamp(36px, 5vw, 59px); line-height: 1; letter-spacing: -.035em; }
 h3 { font-size: 29px; line-height: 1.15; letter-spacing: -.035em; }
@@ -119,7 +118,7 @@ p, dd { line-height: 1.6; }
 .form-note { font-size: 13px; color: var(--muted); }
 .button-light { background: var(--accent); color: var(--night); }
 .button-light:enabled:hover { background: var(--ink); }
-.button-light:disabled { opacity: .7; cursor: default; }
+.button-light:disabled { opacity: .7; }
 .status, .status-error { margin-top: 8px; font-size: 14px; }
 .status:empty, .status-error:empty { margin-top: 0; }
 .status-error { color: #ffc0d4; }
@@ -149,3 +148,32 @@ footer { padding-block: 18px; background: var(--night); color: var(--muted); fon
 
 .hero .actions { gap: 12px; }
 .quest-pin { overflow-anchor: none; }
+
+@media (hover: hover) and (pointer: fine) {
+  html {
+    --pixel-arrow: url('/cursors/pixel-arrow.png') 2 2, default;
+    --pixel-pointer: url('/cursors/pixel-pointer.png') 12 2, pointer;
+  }
+
+  html, body, body * {
+    cursor: var(--pixel-arrow);
+  }
+
+  :is(a[href], button, summary, select, label[for], input, [role="button"], [role="link"], [data-cursor="pointer"]),
+  :is(a[href], button, summary, label[for], [role="button"], [role="link"], [data-cursor="pointer"]) * {
+    cursor: var(--pixel-pointer);
+  }
+
+  :is(textarea, input:not([type]), input[type="text"], input[type="email"], input[type="password"],
+      input[type="search"], input[type="tel"], input[type="url"], input[type="number"],
+      [contenteditable]:not([contenteditable="false"])),
+  [contenteditable]:not([contenteditable="false"]) * {
+    cursor: text;
+  }
+
+  :is(button, input, select, textarea):disabled,
+  [aria-disabled="true"],
+  :is(button:disabled, [aria-disabled="true"]) * {
+    cursor: not-allowed;
+  }
+}

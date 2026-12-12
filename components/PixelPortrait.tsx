@@ -3,7 +3,7 @@
 import Image, { type ImageProps } from 'next/image'
 import { useEffect, useRef } from 'react'
 
-type PixelPortraitProps = Pick<ImageProps, 'src' | 'alt' | 'sizes' | 'preload'> & {
+type PixelPortraitProps = Pick<ImageProps, 'src' | 'alt' | 'preload'> & {
   pixelSrc: string
   className?: string
 }
@@ -25,7 +25,7 @@ const revealDuration = 135
 const fadeDuration = 580
 const portraitAlignment = { x: 0.5, y: 0.44 }
 
-export function PixelPortrait({ src, pixelSrc, alt, sizes, preload, className }: PixelPortraitProps) {
+export function PixelPortrait({ src, pixelSrc, alt, preload, className }: PixelPortraitProps) {
   const portraitRef = useRef<HTMLElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
@@ -185,7 +185,7 @@ export function PixelPortrait({ src, pixelSrc, alt, sizes, preload, className }:
 
   return (
     <figure ref={portraitRef} className={className}>
-      <Image src={src} alt={alt} fill preload={preload} sizes={sizes}
+      <Image src={src} alt={alt} fill preload={preload} unoptimized
         style={{ objectFit: 'cover', objectPosition: portraitAlignment.x * 100 + '% ' + portraitAlignment.y * 100 + '%' }} />
       <canvas ref={canvasRef} aria-hidden="true" className="pointer-events-none absolute inset-0 size-full" />
     </figure>

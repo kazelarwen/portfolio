@@ -35,7 +35,7 @@ export default function Home() {
               </div>
               <SocialLinks />
             </div>
-            <PixelPortrait className="portrait" src="/images/profile.png" pixelSrc="/images/profile-pixel.png" alt="Kazel Tuazon" preload sizes="(max-width: 650px) 80vw, (max-width: 1000px) 36vw, 380px" />
+            <PixelPortrait className="portrait" src="/images/profile.png" pixelSrc="/images/profile-pixel.png" alt="Kazel Tuazon" preload />
           </div>
           <JourneyPath greeting dialogue="Ready? I'll walk with you." />
         </div>
