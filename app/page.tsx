@@ -1,34 +1,116 @@
-import { Download } from 'lucide-react'
-import Image from 'next/image'
-import { Contact } from '../components/contact'
-import { Navbar } from '../components/navbar'
-import { Projects } from '../components/projects'
-import { Skills } from '../components/skills'
+import { PixelPortrait } from '@/components/PixelPortrait'
+import { ArrowDown, ArrowDownToLine, ArrowUpRight, Send } from 'lucide-react'
+import { experience, levels, socials } from '@/data/portfolio'
+import { Navigation } from '@/components/navigation'
+import { Journey } from '@/components/journey'
+import { JourneyPath } from '@/components/candy-landscape'
+import { QuestLog } from '@/components/quest-log'
+import { ContactForm } from '@/components/contact-form'
+import { LevelPreview } from '@/components/level-preview'
+
+function SocialLinks() {
+  return <ul className="socials" aria-label="Social profiles">
+    {socials.map(({ label, href }) => <li key={label}>
+      <a href={href} target="_blank" rel="noreferrer">{label}<ArrowUpRight size={14} aria-hidden /></a>
+    </li>)}
+  </ul>
+}
 
 export default function Home() {
-  return (
-    <>
-      <a href="#main" className="sr-only z-[60] focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:rounded focus:bg-page focus:p-3">Skip to content</a>
-      <Navbar />
-      <main id="main" tabIndex={-1}>
-        <section id="about" tabIndex={-1} className="hero-backdrop flex min-h-svh flex-col items-center justify-center px-6 pt-40 pb-[120px] text-center">
-          <div className="relative mb-8 size-[150px] overflow-hidden rounded-full shadow-[0_0_0_1px_rgb(168_85_247_/_0.4),0_0_60px_rgb(168_85_247_/_0.45)]">
-            <Image src="/images/profile.png" alt="Kazel Tuazon" fill sizes="150px" preload className="object-cover" />
+  return <>
+    <a href="#main" className="skip">Skip to content</a>
+    <Navigation />
+    <main id="main" tabIndex={-1}>
+      <section className="hero" id="start" aria-labelledby="hero-title">
+        <div className="shell">
+          <div className="hero-grid">
+            <div className="hero-copy">
+              <p className="pixel eyebrow"><span className="checkpoint" aria-hidden /> PLAYER 1 · READY</p>
+              <h1 id="hero-title">Kazel <span>Tuazon</span></h1>
+              <p className="hero-role">UI/UX Designer &amp; Front-end Developer</p>
+              <p className="tagline">Designing with purpose. Developing with precision.</p>
+              <div className="actions">
+                <a className="button button-primary" href="#quests">Explore Projects <ArrowDown size={17} aria-hidden /></a>
+                <a className="button button-outline" href="/file/Tuazon%20Curriculum%20Vitae.pdf" download>Download CV <ArrowDownToLine size={17} aria-hidden /></a>
+              </div>
+              <SocialLinks />
+            </div>
+            <PixelPortrait className="portrait" src="/images/profile.png" pixelSrc="/images/profile-pixel.png" alt="Kazel Tuazon" preload sizes="(max-width: 650px) 80vw, (max-width: 1000px) 36vw, 380px" />
           </div>
-          <h1 className="gradient-text mb-3.5 text-[34px] font-bold tracking-[-0.5px] min-[561px]:text-5xl min-[561px]:leading-[1.6]">Kazel Tuazon</h1>
-          <p className="mb-8 text-[15px] text-secondary">Designing with purpose. Developing with precision.</p>
-          <a href="/file/Tuazon%20Curriculum%20Vitae.pdf" download className="accent-button px-[26px] py-[13px] text-sm shadow-[0_8px_24px_rgb(168_85_247_/_0.35)]">
-            Download CV <Download size={16} aria-hidden="true" />
-          </a>
-        </section>
-        <Skills />
-        <Projects />
-        <Contact />
-      </main>
-      <footer className="px-6 pb-10 text-center">
-        <div className="mx-auto mb-7 h-px max-w-[1100px] bg-(image:--accent-gradient) opacity-60" />
-        <p className="text-[13px] text-muted">© {new Date().getFullYear()} Kazel Tuazon. All rights reserved.</p>
-      </footer>
-    </>
-  )
+          <JourneyPath greeting dialogue="Ready? I'll walk with you." />
+        </div>
+      </section>
+
+      <section id="about" className="section about" aria-labelledby="about-title">
+        <div className="shell editorial">
+          <div data-reveal>
+            <p className="pixel eyebrow">Introduction</p>
+            <h2 id="about-title" className="stage-title">About Me</h2>
+          </div>
+          <div className="about-copy" data-reveal>
+            <p>I&apos;m a Computer Science student, UI/UX designer, and front-end developer who enjoys turning ideas into meaningful digital experiences. My experience in design, development, and leadership allows me to approach problems with both creativity and technical understanding.</p>
+            <p>I believe good design goes beyond aesthetics. It should be intentional, accessible, and genuinely useful to the people who interact with it.</p>
+            <p className="education"><span className="checkpoint" aria-hidden /> BS Computer Science · Cavite State University</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="levels" className="section levels" aria-labelledby="levels-title">
+        <div className="shell">
+          <p className="pixel eyebrow">Skills &amp; tools</p>
+          <h2 id="levels-title" className="stage-title">Three levels</h2>
+          <ol className="level-list">
+            {levels.map(({ title, description, groups }, index) => {
+              return <li className={`level level-${title.toLowerCase()}-card`} key={title} data-reveal>
+                <div className="level-heading">
+                  <p className="pixel level-number">LEVEL 0{index + 1}</p>
+                  <h3>{title}</h3>
+                  <p>{description}</p>
+                  <LevelPreview title={title} />
+                </div>
+                <div className="skill-groups">
+                  {groups.map(({ label, items }) => <div key={label}>
+                    <p className="skill-label">{label}</p>
+                    <ul className="skill-list">{items.map(item => <li key={item}>{item}</li>)}</ul>
+                  </div>)}
+                </div>
+              </li>
+            })}
+          </ol>
+          <JourneyPath />
+        </div>
+      </section>
+
+      <section id="experience" className="section experience" aria-labelledby="experience-title">
+        <div className="shell editorial">
+          <div data-reveal>
+            <h2 id="experience-title" className="stage-title">Experience</h2>
+          </div>
+          <ol className="timeline">
+            {experience.map(item => <li key={item.organization} data-reveal>
+              <div className="experience-heading"><h3>{item.organization}</h3><p className="dates">{item.dates}</p></div>
+              <p className="experience-role">{item.role}</p>
+              <p>{item.description}</p>
+            </li>)}
+          </ol>
+        </div>
+      </section>
+
+      <QuestLog />
+
+      <section id="contact" className="section contact" aria-labelledby="contact-title">
+        <div className="shell contact-layout">
+          <div>
+            <p className="pixel eyebrow"><Send size={17} aria-hidden /> Final stage</p>
+            <h2 id="contact-title">Let’s work<br /> together.</h2>
+            <SocialLinks />
+            <JourneyPath greeting />
+          </div>
+          <ContactForm />
+        </div>
+      </section>
+    </main>
+    <footer><div className="shell">© {new Date().getFullYear()} Kazel Tuazon. All rights reserved.</div></footer>
+    <Journey />
+  </>
 }

@@ -1,17 +1,27 @@
-# Kazel Tuazon — Portfolio
+# Kazel Portfolio Quest
 
-A Next.js App Router migration of the original portfolio. The homepage includes About, What I do, Projects, and Contact.
+A single-page portfolio for Kazel Tuazon, with three skill levels, an experience timeline, four project quests, and her original pixel character.
 
 ## Local development
 
-Use Node.js 22 and npm. Run these commands from the project directory.
+Use Node.js 22 and npm.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Open http://localhost:3000. To verify a production build, stop the development server and run the following commands.
+Open http://localhost:3000. Content and links live in `data/portfolio.ts`. The original downloadable CV is in `public/file/`.
+
+## Contact delivery
+
+Copy `.env.example` to `.env.local` and set `NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY` to the access key for Kazel’s Web3Forms inbox. The browser submits directly to Web3Forms and the provider’s form identifier is visible in the browser. Leave the value empty to show the unavailable state. Keep configured environment files outside Git.
+
+When inbox testing is authorized, submit a test message, confirm delivery, and check that replying targets the visitor’s address.
+
+## Verification and Vercel
+
+Stop the dev server before building. Run:
 
 ```sh
 npm run lint
@@ -20,14 +30,6 @@ npm run build
 npm start
 ```
 
-## Edit content
+The live portfolio uses the Vercel project connected to the `main` branch of `kazelarwen/portfolio`. Use the repository root, the default Next.js preset and build settings, and Node.js 22.x. Add the Web3Forms environment variable in the relevant Vercel environments before deploying. The production URL from Vercel supplies canonical and social metadata. Set `SITE_URL` to the complete URL if a custom canonical domain is needed. Rebuild after changing these values.
 
-Update the skill groups, project descriptions and links, or social links in the corresponding TypeScript files in `data/`. Update hero copy in `app/page.tsx` and metadata in `app/layout.tsx`. The original images and downloadable CV live in `public/`. Keep asset paths case-sensitive.
-
-## Contact delivery
-
-Create a free form in [Web3Forms](https://web3forms.com/) and connect the email address where you want to receive messages. Copy its access key into `NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY` in `.env.local` for local development. The browser submits directly to Web3Forms. The key identifies the form and is visible in the browser. Submissions include the visitor's email as the reply address.
-
-## Deploy to Vercel
-
-Import the repository into Vercel and select this project directory as the root if it is inside a parent repository. Use the detected Next.js preset and default build settings with Node.js 22. Add `NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY` to the applicable Vercel environments before deploying. Redeploy after changing the key and submit a test message to confirm inbox delivery. Vercel supplies the production URL used for the social sharing metadata.
+Keep the updated CV, HTML prototype, and editable LibreSprite source outside the public repository. The website uses only the original public CV and the exported sprite PNG.

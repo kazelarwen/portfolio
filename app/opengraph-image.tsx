@@ -1,21 +1,17 @@
-import { readFile } from 'node:fs/promises'
-import { join } from 'node:path'
 import { ImageResponse } from 'next/og'
 
-export const alt = 'Kazel Tuazon — Portfolio'
+export const alt = 'Kazel Tuazon — Portfolio Quest'
 export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
 
-export default async function OpenGraphImage() {
-  const photo = await readFile(join(process.cwd(), 'public', 'images', 'profile.png'))
-
+export default function Image() {
   return new ImageResponse(
-    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', width: '100%', height: '100%', background: 'radial-gradient(ellipse at top, #352052, #0a0510 72%)', color: '#f3eef8' }}>
-      {/* The image renderer consumes an embedded source. */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={'data:image/png;base64,' + photo.toString('base64')} alt="" width={150} height={150} style={{ objectFit: 'cover', borderRadius: '50%', border: '2px solid #a855f7' }} />
-      <div style={{ marginTop: 24, fontSize: 64, fontWeight: 700, color: '#e879f9' }}>Kazel Tuazon</div>
-      <div style={{ marginTop: 12, fontSize: 27, color: '#c5b6d4' }}>Designing with purpose. Developing with precision.</div>
+    <div style={{ display: 'flex', width: '100%', height: '100%', background: '#1e1033', color: '#ede9fe', padding: 65 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', width: '100%', border: '4px solid #a78bfa', boxShadow: '13px 13px 0 #7c3aed', padding: 55 }}>
+        <div style={{ color: '#c4b5fd', fontSize: 28 }}>PORTFOLIO QUEST</div>
+        <div style={{ fontSize: 90, fontWeight: 700 }}>Kazel Tuazon</div>
+        <div style={{ fontSize: 34, color: '#c4b5fd' }}>UI/UX Designer &amp; Front-end Developer</div>
+      </div>
     </div>,
     size,
   )
