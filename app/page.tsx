@@ -1,11 +1,12 @@
-import Image from 'next/image'
-import { ArrowDown, ArrowDownToLine, ArrowUpRight, Code2, Layers3, PencilRuler, Send, Trophy } from 'lucide-react'
-import { experience, levels, quests, socials } from '@/data/portfolio'
+import { PixelPortrait } from '@/components/PixelPortrait'
+import { ArrowDown, ArrowDownToLine, ArrowUpRight, Send } from 'lucide-react'
+import { experience, levels, socials } from '@/data/portfolio'
 import { Navigation } from '@/components/navigation'
-import { Journey, JourneyPath } from '@/components/journey'
+import { Journey } from '@/components/journey'
+import { JourneyPath } from '@/components/candy-landscape'
+import { QuestLog } from '@/components/quest-log'
 import { ContactForm } from '@/components/contact-form'
-
-const levelIcons = [Code2, PencilRuler, Layers3]
+import { LevelPreview } from '@/components/level-preview'
 
 function SocialLinks() {
   return <ul className="socials" aria-label="Social profiles">
@@ -34,9 +35,7 @@ export default function Home() {
               </div>
               <SocialLinks />
             </div>
-            <figure className="portrait">
-              <Image src="/images/profile.png" alt="Kazel Tuazon" fill preload sizes="(max-width: 650px) 80vw, (max-width: 1000px) 36vw, 380px" />
-            </figure>
+            <PixelPortrait className="portrait" src="/images/profile.png" pixelSrc="/images/profile-pixel.png" alt="Kazel Tuazon" preload sizes="(max-width: 650px) 80vw, (max-width: 1000px) 36vw, 380px" />
           </div>
           <JourneyPath greeting dialogue="Ready? I'll walk with you." />
         </div>
@@ -62,14 +61,13 @@ export default function Home() {
           <h2 id="levels-title" className="stage-title">Three levels</h2>
           <ol className="level-list">
             {levels.map(({ title, description, groups }, index) => {
-              const Icon = levelIcons[index]
-              return <li className="level" key={title} data-reveal>
+              return <li className={`level level-${title.toLowerCase()}-card`} key={title} data-reveal>
                 <div className="level-heading">
-                  <p className="pixel">LEVEL 0{index + 1}</p>
+                  <p className="pixel level-number">LEVEL 0{index + 1}</p>
                   <h3>{title}</h3>
                   <p>{description}</p>
+                  <LevelPreview title={title} />
                 </div>
-                <Icon className="level-icon" size={31} strokeWidth={1.5} aria-hidden />
                 <div className="skill-groups">
                   {groups.map(({ label, items }) => <div key={label}>
                     <p className="skill-label">{label}</p>
@@ -98,43 +96,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="quests" className="section quests" aria-labelledby="quests-title" data-quests>
-        <div className="shell quest-pin" data-quest-pin>
-          <div className="quest-heading">
-            <div><p className="pixel eyebrow">Selected projects</p><h2 id="quests-title" className="stage-title">Quest Log</h2></div>
-            <span className="pixel quest-scroll" aria-hidden>Scroll to explore <ArrowDown size={17} /></span>
-          </div>
-          <div className="quest-viewport" data-quest-viewport>
-            <ol className="quest-track" data-quest-track>
-              {quests.map((quest, index) => <li className="quest-card" key={quest.name}>
-                <article>
-                  {quest.image && <div className="quest-image">
-                    <Image src={quest.image} alt={quest.alt} fill sizes="(max-width: 1023px) 90vw, 600px" />
-                  </div>}
-                  <div className="quest-copy">
-                    <p className="pixel eyebrow">Quest {'ABCD'[index]}</p>
-                    <h3>{quest.name}</h3>
-                    <p className="quest-role">{quest.role}</p>
-                    <dl>
-                      <div><dt>Problem</dt><dd>{quest.problem}</dd></div>
-                      <div><dt>My contribution</dt><dd>{quest.contribution}</dd></div>
-                      <div><dt>Result</dt><dd>{quest.result}</dd></div>
-                      <div><dt>Tools I used</dt><dd>{quest.tools.join(' · ')}</dd></div>
-                      {quest.technology && <div><dt>Project technology</dt><dd>{quest.technology}</dd></div>}
-                    </dl>
-                    {quest.event && <p className="quest-event">{quest.event}</p>}
-                    {quest.award && <p className="award"><Trophy size={16} aria-hidden />{quest.award}</p>}
-                    <div className="actions">
-                      {quest.links.map(link => <a className="button button-outline quest-link" key={link.href} href={link.href} target="_blank" rel="noreferrer" aria-label={quest.name + ' — ' + link.label}>{link.label}<ArrowUpRight size={15} aria-hidden /></a>)}
-                    </div>
-                  </div>
-                </article>
-              </li>)}
-            </ol>
-          </div>
-          <JourneyPath />
-        </div>
-      </section>
+      <QuestLog />
 
       <section id="contact" className="section contact" aria-labelledby="contact-title">
         <div className="shell contact-layout">

@@ -1,0 +1,121 @@
+.level-heading { position: relative; }
+.level-number { display: inline-block; }
+.level-preview { position: absolute; right: 0; top: 0; width: 32px; pointer-events: none; }
+.level-scene { display: none; }
+.level:last-child .skill-groups { padding-right: 0; }
+
+@media (hover: hover) and (pointer: fine) {
+  .level {
+    --level-hover-time: 240ms;
+    transition: translate var(--level-hover-time), scale var(--level-hover-time),
+      background-color var(--level-hover-time), border-color var(--level-hover-time), box-shadow var(--level-hover-time);
+  }
+  .levels .level:hover {
+    z-index: 1;
+    background: #f1eaff;
+    border-color: var(--deep);
+    box-shadow: 9px 9px 0 var(--strong);
+  }
+  .level::after {
+    content: '';
+    position: absolute;
+    top: -5px;
+    left: 14px;
+    width: 10px;
+    height: 8px;
+    background: var(--strong);
+    box-shadow: 3px 3px 0 var(--accent);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--level-hover-time);
+  }
+  .level:hover::after { opacity: 1; }
+  .level-number { box-shadow: 0 0 0 3px transparent; transition: color var(--level-hover-time), background-color var(--level-hover-time), box-shadow var(--level-hover-time); }
+  .level:hover .level-number { color: var(--white); background: var(--deep); box-shadow: 0 0 0 3px var(--deep); }
+  .level .level-heading { min-height: 74px; padding-right: 105px; }
+  .level-preview { width: 94px; height: 74px; }
+  .level-scene {
+    display: block;
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity var(--level-hover-time);
+  }
+  .level:hover .level-scene { opacity: 1; }
+  .level-sparkle {
+    position: absolute;
+    left: 0;
+    top: 4px;
+    width: 16px;
+    height: 16px;
+    background: url('/sprites/level-sparkle.png') -32px 0 / 64px 16px no-repeat;
+    image-rendering: pixelated;
+  }
+  .level-sparkle-small { left: auto; right: 0; top: 49px; scale: .75; }
+  .level-terminal, .level-design, .level-organize { position: absolute; top: 4px; right: 3px; }
+  .level-terminal {
+    width: 62px;
+    height: 38px;
+    color: var(--ink);
+    background: var(--surface);
+    border: 2px solid var(--deep);
+    box-shadow: 3px 3px 0 var(--accent);
+  }
+  .terminal-bar { display: block; height: 7px; background: var(--deep); border-bottom: 1px solid var(--accent); }
+  .terminal-code { position: absolute; left: 5px; top: 10px; font-size: 15px; }
+  .terminal-code i { display: inline-block; width: 5px; height: 9px; margin-left: 2px; background: var(--accent); }
+  .terminal-symbol { position: absolute; bottom: 3px; right: 4px; color: var(--muted); font-size: 11px; }
+  .level-design, .level-organize { width: 68px; height: 40px; }
+  .selection-outline { position: absolute; left: 3px; top: 2px; width: 46px; height: 34px; border: 1px dashed var(--deep); }
+  .selection-outline i { position: absolute; width: 6px; height: 6px; background: var(--ink); border: 1px solid var(--deep); }
+  .selection-outline i:nth-child(1) { left: -4px; top: -4px; }
+  .selection-outline i:nth-child(2) { right: -4px; top: -4px; }
+  .selection-outline i:nth-child(3) { left: -4px; bottom: -4px; }
+  .selection-outline i:nth-child(4) { right: -4px; bottom: -4px; }
+  .design-swatches { display: flex; gap: 2px; position: absolute; right: 0; bottom: 0; }
+  .design-swatches i { width: 12px; height: 12px; border: 1px solid var(--deep); background: var(--deep); }
+  .design-swatches i:nth-child(2) { background: var(--accent); }
+  .design-swatches i:nth-child(3) { background: var(--ink); }
+  .organize-stack i { position: absolute; left: 5px; bottom: 4px; width: 40px; height: 28px; background: var(--muted); border: 1px solid var(--deep); }
+  .organize-stack i + i { left: 10px; bottom: 8px; background: var(--accent); }
+  .organize-list { display: grid; gap: 3px; position: absolute; left: 16px; bottom: 12px; padding: 4px 5px; width: 38px; background: var(--ink); border: 1px solid var(--deep); }
+  .organize-list i { position: relative; margin-left: 10px; height: 4px; background: var(--muted); }
+  .organize-list i::before { content: ''; position: absolute; left: -8px; top: -1px; width: 5px; height: 4px; border-left: 1px solid var(--deep); border-bottom: 1px solid var(--deep); transform: rotate(-45deg); }
+}
+
+@media (min-width: 768px) and (hover: hover) and (pointer: fine) {
+  .level.level-organize-card .level-heading { position: static; padding-right: 0; }
+  .level-organize-card .level-preview {
+    --organize-inset: clamp(17px, 3vw, 32px);
+    top: var(--organize-inset);
+    right: var(--organize-inset);
+  }
+  .level.level-organize-card .skill-groups { padding-right: 105px; }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .levels .level:hover { translate: 0 -5px; scale: 1.01; }
+  /* Keep the original bottom edge inside the hover target as the card lifts. */
+  .level:hover::before { content: ''; position: absolute; inset: auto 0 -7px; height: 8px; }
+  .level:hover .level-terminal,
+  .level:hover .selection-outline,
+  .level:hover .design-swatches i,
+  .level:hover .organize-stack i,
+  .level:hover .organize-list i::before { animation: level-piece-in 240ms steps(4, end) both; }
+  .level:hover .terminal-code i { animation: terminal-blink 600ms steps(1, end) 4; }
+  .level:hover .design-swatches i:nth-child(2),
+  .level:hover .organize-stack i + i,
+  .level:hover .organize-list i:nth-child(2)::before { animation-delay: 40ms; }
+  .level:hover .design-swatches i:nth-child(3),
+  .level:hover .organize-list i:nth-child(3)::before { animation-delay: 75ms; }
+  .level:hover .level-sparkle { animation: level-sparkle 240ms steps(3, jump-none) both; }
+  .level:hover .level-sparkle-small { animation-delay: 50ms; }
+}
+
+@keyframes level-piece-in { from { opacity: 0; translate: 0 5px; } to { opacity: 1; translate: 0 0; } }
+@keyframes terminal-blink { 50% { opacity: 0; } }
+@keyframes level-sparkle { from { background-position-x: 0; } to { background-position-x: -48px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .level, .level::after, .level-number, .level-scene { transition: none; }
+}

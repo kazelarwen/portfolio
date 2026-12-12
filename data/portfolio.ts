@@ -5,15 +5,15 @@ export const socials = [
 ]
 
 export const levels = [
-  { title: 'Build', description: 'Front-end development, implementation, and deployment.', groups: [
+  { title: 'Build' as const, description: 'Front-end development, implementation, and deployment.', groups: [
     { label: 'Front end', items: ['HTML', 'CSS', 'Tailwind CSS', 'React', 'Next.js', 'TypeScript'] },
     { label: 'Development & deployment', items: ['Java', 'PHP', 'MySQL', 'Git', 'GitHub', 'Vercel'] },
   ] },
-  { title: 'Design', description: 'Interface design, creative production, and visual communication.', groups: [
+  { title: 'Design' as const, description: 'Interface design, creative production, and visual communication.', groups: [
     { label: 'Interface', items: ['UI/UX Design', 'Figma', 'Wireframing', 'Prototyping'] },
     { label: 'Production', items: ['Adobe After Effects', 'Adobe Premiere Pro', 'Canva', 'CapCut', 'LibreSprite'] },
   ] },
-  { title: 'Organize', description: 'Leadership, collaboration, and operations.', groups: [
+  { title: 'Organize' as const, description: 'Leadership, collaboration, and operations.', groups: [
     { label: 'Practice', items: ['Team coordination', 'Project management', 'Operations management', 'Documentation', 'Budget and expense tracking'] },
     { label: 'Tools', items: ['Notion', 'ClickUp', 'Microsoft Excel', 'Google Workspace', 'Meta Business Suite'] },
   ] },
@@ -31,10 +31,12 @@ export const experience = [
 type Quest = {
   name: string
   role: string
+  description: string
   problem: string
   contribution: string
   result: string
   tools: string[]
+  cardTools?: string[]
   technology?: string
   image: string
   alt: string
@@ -47,6 +49,7 @@ export const quests: Quest[] = [
   {
     name: 'Greenlight',
     role: '2D Pixel Artist & UI Designer',
+    description: 'An endless arcade game inspired by Philippine roads, featuring Filipino environments and pixel-art assets.',
     problem: 'The visual design needed to evoke Philippine roads and keep the character, pickups, and health display easy to recognize during play.',
     contribution: 'Designed pixel-art assets, including the main female character, water bottle, and health bar, and contributed to the game’s interface and visual consistency.',
     result: 'An endless arcade game where players dodge vehicles, collect items, and aim for high scores.',
@@ -55,11 +58,12 @@ export const quests: Quest[] = [
     image: '/images/greenlight.png',
     alt: 'Greenlight gameplay screenshot from its official itch.io listing',
     event: 'Game Jam Los Baños 2026',
-    links: [{ label: 'View game', href: 'https://kxss0-0.itch.io/green-light' }],
+    links: [{ label: 'View Game', href: 'https://kxss0-0.itch.io/green-light' }],
   },
   {
     name: 'AgentMesh',
     role: 'UI/UX Designer',
+    description: 'An API marketplace that enables autonomous AI agents to discover, pay for, and access APIs.',
     problem: 'Manual authentication, API keys, and subscription pricing create barriers for autonomous AI agents that need API access.',
     contribution: 'Designed the website prototype and created the project’s pitch deck.',
     result: 'A permissionless, machine-native API marketplace on the Morph Hoodi Testnet for agents to discover, pay for, and access APIs.',
@@ -76,6 +80,7 @@ export const quests: Quest[] = [
   {
     name: 'TanawPH',
     role: 'UI/UX Designer & Front-end Developer',
+    description: 'A civic information platform designed to make government information and media literacy resources more accessible.',
     problem: 'Information on Philippine government officials, candidates, and party-lists is scattered across sources, making it harder to find and understand.',
     contribution: 'Co-designed low- and high-fidelity prototypes and helped develop and deploy a responsive website.',
     result: 'A civic information platform designed to make government information and media and information literacy resources more accessible.',
@@ -90,10 +95,12 @@ export const quests: Quest[] = [
   {
     name: 'NameThat',
     role: 'UI/UX Designer & Front-end Contributor',
+    description: 'A community-powered onchain platform for discovering names and helping emerging brands gain visibility.',
     problem: 'Finding a distinctive name takes time, and emerging brands can struggle to gain visibility.',
     contribution: 'Contributed to the interface and content strategy, built selected front-end components, and delivered the final pitch. This was my first Web3 web application design.',
     result: 'A community-powered onchain naming and discovery platform.',
     tools: ['Figma', 'Next.js', 'React', 'TypeScript', 'Tailwind CSS'],
+    cardTools: ['Figma', 'Next.js'],
     image: '/images/namethat-preview.png',
     alt: 'NameThat platform showing community submissions',
     event: 'Base APAC 2025',

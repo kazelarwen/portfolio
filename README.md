@@ -30,6 +30,6 @@ npm run build
 npm start
 ```
 
-Import `kazelarwen/kazel-portfolio` as a new Vercel project. Use the repository root, the default Next.js preset and build settings, and Node.js 22.x. Add the Web3Forms environment variable in the relevant Vercel environments before deploying. The production URL from Vercel supplies canonical and social metadata. Set `SITE_URL` to the complete URL if a custom canonical domain is needed. Rebuild after changing these values.
+The live portfolio uses the Vercel project connected to the `main` branch of `kazelarwen/portfolio`. Use the repository root, the default Next.js preset and build settings, and Node.js 22.x. Add the Web3Forms environment variable in the relevant Vercel environments before deploying. The production URL from Vercel supplies canonical and social metadata. Set `SITE_URL` to the complete URL if a custom canonical domain is needed. Rebuild after changing these values.
 
 Keep the updated CV, HTML prototype, and editable LibreSprite source outside the public repository. The website uses only the original public CV and the exported sprite PNG.
