@@ -2,6 +2,8 @@
 @import "./levels.css";
 @import "./candy-landscape.css";
 @import "./quest-log.css";
+@import "./section-navigation.css";
+@import "./pixel-sparkle.css";
 
 :root {
   --bg: #1e1033;
@@ -14,7 +16,6 @@
   --ink: #ede9fe;
   --strong: #6d28d9;
   --white: #fff;
-  --header: 68px;
   --gutter: clamp(20px, 5vw, 76px);
 }
 
@@ -24,7 +25,7 @@
   --font-sans: var(--font-inter);
 }
 
-html { scroll-padding-top: calc(var(--header) + 12px); }
+html { scroll-padding-top: 12px; }
 body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-inter), sans-serif; }
 a, button, summary { -webkit-tap-highlight-color: transparent; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
@@ -32,7 +33,7 @@ h1, h2, h3 { font-family: var(--font-space), sans-serif; font-weight: 700; }
 h2 { font-size: clamp(36px, 5vw, 59px); line-height: 1; letter-spacing: -.035em; }
 h3 { font-size: 29px; line-height: 1.15; letter-spacing: -.035em; }
 p, dd { line-height: 1.6; }
-.shell { width: min(1200px, calc(100% - var(--gutter) * 2)); margin-inline: auto; }
+.shell { width: min(1200px, calc(100% - max(var(--gutter) * 2, var(--nav-clearance, 0px)))); margin-inline: auto; }
 .section { padding-block: clamp(68px, 8vw, 115px); }
 .pixel, .stage-title { font-family: var(--font-pixel), monospace; }
 .eyebrow { display: flex; align-items: center; gap: 10px; color: var(--accent); font-size: 19px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; line-height: 1.25; }
@@ -40,19 +41,9 @@ p, dd { line-height: 1.6; }
 .checkpoint { flex: none; display: inline-block; width: 9px; height: 9px; background: currentColor; box-shadow: 3px 3px 0 var(--deep); }
 .skip { position: fixed; z-index: 20; top: 10px; left: 12px; padding: 10px 14px; background: var(--ink); color: var(--bg); transform: translateY(-150%); }
 .skip:focus { transform: translateY(0); }
-.site-header { position: sticky; top: 0; z-index: 10; background: var(--night); border-bottom: 1px solid #563788; }
-.nav-inner { min-height: var(--header); display: flex; align-items: center; justify-content: space-between; gap: 20px; }
-.wordmark { font-weight: 700; font-size: 30px; letter-spacing: .08em; line-height: 1; }
-.wordmark span { color: var(--accent); }
-.desktop-menu { display: flex; gap: clamp(13px, 3vw, 37px); color: var(--muted); font-size: 14px; }
-.desktop-menu a { display: block; padding-block: 12px; }
-.desktop-menu a:hover, .socials a:hover { color: var(--white); text-decoration: underline; text-underline-offset: 4px; }
-.mobile-menu { display: none; position: relative; }
-.mobile-menu summary { padding: 10px; }
-.mobile-menu ul { position: absolute; right: 0; top: calc(100% + 10px); min-width: 165px; background: var(--surface); border: 2px solid var(--accent); box-shadow: 5px 5px 0 var(--deep); }
-.mobile-menu a { display: block; padding: 12px 16px; }
+.socials a:hover { color: var(--white); text-decoration: underline; text-underline-offset: 4px; }
 
-.hero { background: var(--bg); padding-top: clamp(46px, 7vw, 104px); }
+.hero { position: relative; isolation: isolate; background: var(--bg); padding-top: clamp(32px, 5vw, 80px); }
 .hero-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); align-items: center; gap: clamp(28px, 7vw, 112px); padding-right: 10px; }
 .hero h1 { margin: 15px 0 12px; font-size: clamp(44px, 6.1vw, 88px); letter-spacing: -.075em; line-height: .99; }
 .hero h1 span { color: var(--accent); }
@@ -80,7 +71,7 @@ p, dd { line-height: 1.6; }
 .levels :focus-visible { outline-color: var(--deep); }
 .level-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin: 29px 6px 0 0; }
 .level { position: relative; background: var(--white); border: 2px solid var(--bg); box-shadow: 6px 6px 0 var(--purple); padding: clamp(17px, 3vw, 32px); }
-.level:last-child { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1.55fr; gap: 25px; background: #f6f2ff; }
+.level:last-child { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1.55fr; gap: 25px; }
 .level-heading { padding-right: 35px; }
 .level-heading .pixel { font-size: 18px; font-weight: 700; }
 .level-heading h3 { margin: 5px 0 8px; font-size: 34px; }
@@ -125,9 +116,6 @@ p, dd { line-height: 1.6; }
 footer { padding-block: 18px; background: var(--night); color: var(--muted); font-size: 13px; }
 
 @media (max-width: 767px) {
-  :root { --header: 58px; }
-  .desktop-menu { display: none; }
-  .mobile-menu { display: block; }
   .editorial, .contact-layout { grid-template-columns: 1fr; }
   .hero-grid { gap: 24px; }
   .level:last-child { display: block; }

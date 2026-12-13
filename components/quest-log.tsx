@@ -35,7 +35,7 @@ function QuestCard({ quest, number }: { quest: (typeof quests)[number]; number: 
 
 export function QuestLog() {
   return (
-    <section id="quests" className="section quests" aria-labelledby="quests-title" data-quests>
+    <section id="quests" className="section quests" aria-labelledby="quests-title" tabIndex={-1} data-quests>
       <div className="quest-pin" data-quest-pin>
         <div className="shell quest-content">
           <div className="quest-heading">

@@ -1,0 +1,116 @@
+.checkpoint-nav {
+  --nav-muted: #927ab5;
+  --nav-active: #c4b5fd;
+  position: fixed;
+  z-index: 10;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  font-family: var(--font-pixel), monospace;
+}
+
+.checkpoint-rail { display: none; }
+.checkpoint-menu { position: relative; color: var(--ink); }
+.checkpoint-menu summary {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-left: auto;
+  background: var(--night);
+  border: 1px solid #927ab5;
+  box-shadow: 3px 3px 0 var(--deep);
+  list-style: none;
+}
+.checkpoint-menu summary::-webkit-details-marker { display: none; }
+.checkpoint-menu summary span,
+.checkpoint-menu summary span::before,
+.checkpoint-menu summary span::after {
+  display: block;
+  width: 12px;
+  height: 2px;
+  background: var(--nav-active);
+}
+.checkpoint-menu summary span { position: relative; width: 20px; }
+.checkpoint-menu summary span::before,
+.checkpoint-menu summary span::after { content: ''; position: absolute; left: 0; }
+.checkpoint-menu summary span::before { top: -6px; }
+.checkpoint-menu summary span::after { top: 6px; }
+.checkpoint-menu ul {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  right: 0;
+  min-width: 145px;
+  padding: 4px;
+  background: var(--night);
+  border: 1px solid #927ab5;
+  box-shadow: 3px 3px 0 var(--deep);
+  font-size: 15px;
+}
+.checkpoint-menu a { display: flex; align-items: center; min-height: 44px; padding: 0 12px; }
+.checkpoint-menu a:is(:hover, [aria-current]) { background: var(--surface); color: var(--nav-active); }
+
+@media (min-width: 1024px) and (min-height: 420px) {
+  .checkpoint-nav {
+    top: 50%;
+    left: 12px;
+    right: auto;
+    bottom: auto;
+    translate: 0 -50%;
+  }
+  .checkpoint-link[data-on-light] {
+    --nav-muted: #79639a;
+    --nav-active: #4c1d95;
+  }
+  .checkpoint-rail { display: block; }
+  main { --nav-clearance: 272px; }
+  .checkpoint-menu { display: none; }
+  .checkpoint-link {
+    display: flex;
+    position: relative;
+    align-items: center;
+    width: 44px;
+    height: 44px;
+    padding-left: 6px;
+    color: var(--nav-active);
+  }
+  .checkpoint-link:focus-visible { outline: 2px solid currentColor; outline-offset: -1px; }
+  .checkpoint-line {
+    position: relative;
+    width: 12px;
+    height: 2px;
+    background: var(--nav-muted);
+    transition: width 170ms ease, height 170ms ease, background-color 170ms ease;
+  }
+  .checkpoint-link:is(:hover, :focus-visible, [aria-current]) .checkpoint-line {
+    width: 30px;
+    background: currentColor;
+  }
+  .checkpoint-link[aria-current] .checkpoint-line { height: 4px; }
+  .checkpoint-link[aria-current] .checkpoint-line::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: calc(100% + 2px);
+    width: 4px;
+    height: 4px;
+    background: currentColor;
+  }
+  .checkpoint-label {
+    position: absolute;
+    top: 50%;
+    left: 47px;
+    translate: -3px -50%;
+    opacity: 0;
+    pointer-events: none;
+    white-space: nowrap;
+    font-size: 13px;
+    transition: opacity 150ms ease, translate 150ms ease;
+  }
+  .checkpoint-link:is(:hover, :focus-visible) .checkpoint-label { opacity: 1; translate: 0 -50%; }
+}
+
+:is(#start, #about, #levels, #experience, #quests, #contact)[tabindex="-1"]:focus { outline: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .checkpoint-line, .checkpoint-label { transition: none; }
+}

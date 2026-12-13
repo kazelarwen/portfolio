@@ -1,4 +1,5 @@
 import Image from 'next/image'
+import { PixelSparkle } from '@/components/pixel-sparkle'
 
 const candySprites = {
   'candy-tree': [48, 64],
@@ -61,21 +62,31 @@ function CandySprites({ sprites }: { sprites: CandySprite[] }) {
   })
 }
 
-export function JourneyPath({ greeting, dialogue, variant }: { greeting?: boolean; dialogue?: string; variant?: 'quest' }) {
-  return <div className={variant === 'quest' ? 'journey-path quest-landscape' : 'journey-path'} aria-hidden="true" data-path data-greeting={greeting || undefined}>
+export function HeroClouds() {
+  return <div className="hero-clouds" aria-hidden="true"><CandySprites sprites={clouds} /></div>
+}
+
+export function JourneyPath({ greeting, dialogue, openingDialogue, variant }: {
+  greeting?: boolean
+  dialogue?: string
+  openingDialogue?: string
+  variant?: 'quest' | 'hero'
+}) {
+  return <div className={variant === 'quest' ? 'journey-path quest-landscape' : 'journey-path'} aria-hidden="true" data-path data-hero-path={variant === 'hero' || undefined} data-greeting={greeting || undefined}>
     <div className="candy-scenery">
       <div className="candy-hills" />
-      <div className="candy-clouds"><CandySprites sprites={clouds} /></div>
+      {variant !== 'hero' && <div className="candy-clouds"><CandySprites sprites={clouds} /></div>}
       <div className="candy-grove"><CandySprites sprites={candyGrove} /></div>
       <div className="candy-ground"><span /><span /><span /></div>
       <div className="sprite-position">
         <div className="sprite" />
-        {dialogue && <span className="dialogue pixel">{dialogue}</span>}
+        {openingDialogue && <span className="dialogue dialogue-opening pixel">{openingDialogue}</span>}
+        {dialogue && <span className="dialogue dialogue-hint pixel"><span className="dialogue-text">{dialogue}</span></span>}
       </div>
       <div className="candy-foreground"><CandySprites sprites={smallCandy} /></div>
-      <span className="candy-sparkle sparkle-west" />
-      <span className="candy-sparkle sparkle-middle" />
-      <span className="candy-sparkle sparkle-east" />
+      <PixelSparkle className="candy-sparkle sparkle-west" ambient />
+      <PixelSparkle className="candy-sparkle sparkle-middle" ambient />
+      <PixelSparkle className="candy-sparkle sparkle-east" ambient />
     </div>
   </div>
 }

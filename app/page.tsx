@@ -3,7 +3,7 @@ import { ArrowDown, ArrowDownToLine, ArrowUpRight, Send } from 'lucide-react'
 import { experience, levels, socials } from '@/data/portfolio'
 import { Navigation } from '@/components/navigation'
 import { Journey } from '@/components/journey'
-import { JourneyPath } from '@/components/candy-landscape'
+import { HeroClouds, JourneyPath } from '@/components/candy-landscape'
 import { QuestLog } from '@/components/quest-log'
 import { ContactForm } from '@/components/contact-form'
 import { LevelPreview } from '@/components/level-preview'
@@ -21,7 +21,8 @@ export default function Home() {
     <a href="#main" className="skip">Skip to content</a>
     <Navigation />
     <main id="main" tabIndex={-1}>
-      <section className="hero" id="start" aria-labelledby="hero-title">
+      <section className="hero" id="start" aria-labelledby="hero-title" tabIndex={-1}>
+        <HeroClouds />
         <div className="shell">
           <div className="hero-grid">
             <div className="hero-copy">
@@ -37,11 +38,11 @@ export default function Home() {
             </div>
             <PixelPortrait className="portrait" src="/images/profile.png" pixelSrc="/images/profile-pixel.png" alt="Kazel Tuazon" preload />
           </div>
-          <JourneyPath greeting dialogue="Ready? I'll walk with you." />
+          <JourneyPath variant="hero" openingDialogue="Ready? I'll walk with you." dialogue="hover over my photo." />
         </div>
       </section>
 
-      <section id="about" className="section about" aria-labelledby="about-title">
+      <section id="about" className="section about" aria-labelledby="about-title" tabIndex={-1}>
         <div className="shell editorial">
           <div data-reveal>
             <p className="pixel eyebrow">Introduction</p>
@@ -55,7 +56,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="levels" className="section levels" aria-labelledby="levels-title">
+      <section id="levels" className="section levels" aria-labelledby="levels-title" tabIndex={-1}>
         <div className="shell">
           <p className="pixel eyebrow">Skills &amp; tools</p>
           <h2 id="levels-title" className="stage-title">Three levels</h2>
@@ -81,7 +82,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="experience" className="section experience" aria-labelledby="experience-title">
+      <section id="experience" className="section experience" aria-labelledby="experience-title" tabIndex={-1}>
         <div className="shell editorial">
           <div data-reveal>
             <h2 id="experience-title" className="stage-title">Experience</h2>
@@ -98,7 +99,7 @@ export default function Home() {
 
       <QuestLog />
 
-      <section id="contact" className="section contact" aria-labelledby="contact-title">
+      <section id="contact" className="section contact" aria-labelledby="contact-title" tabIndex={-1}>
         <div className="shell contact-layout">
           <div>
             <p className="pixel eyebrow"><Send size={17} aria-hidden /> Final stage</p>

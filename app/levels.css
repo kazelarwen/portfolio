@@ -46,10 +46,6 @@
     position: absolute;
     left: 0;
     top: 4px;
-    width: 16px;
-    height: 16px;
-    background: url('/sprites/level-sparkle.png') -32px 0 / 64px 16px no-repeat;
-    image-rendering: pixelated;
   }
   .level-sparkle-small { left: auto; right: 0; top: 49px; scale: .75; }
   .level-terminal, .level-design, .level-organize { position: absolute; top: 4px; right: 3px; }
@@ -108,13 +104,12 @@
   .level:hover .organize-list i:nth-child(2)::before { animation-delay: 40ms; }
   .level:hover .design-swatches i:nth-child(3),
   .level:hover .organize-list i:nth-child(3)::before { animation-delay: 75ms; }
-  .level:hover .level-sparkle { animation: level-sparkle 240ms steps(3, jump-none) both; }
+  .level:hover .level-sparkle { animation: pixel-sparkle-burst 240ms steps(3, jump-none) both; }
   .level:hover .level-sparkle-small { animation-delay: 50ms; }
 }
 
 @keyframes level-piece-in { from { opacity: 0; translate: 0 5px; } to { opacity: 1; translate: 0 0; } }
 @keyframes terminal-blink { 50% { opacity: 0; } }
-@keyframes level-sparkle { from { background-position-x: 0; } to { background-position-x: -48px; } }
 
 @media (prefers-reduced-motion: reduce) {
   .level, .level::after, .level-number, .level-scene { transition: none; }

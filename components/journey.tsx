@@ -7,6 +7,195 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 
 gsap.registerPlugin(useGSAP, ScrollTrigger)
 
+function addHeroIntro(media: gsap.MatchMedia) {
+  media.add('(min-width: 1024px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)', () => {
+    const hero = document.querySelector<HTMLElement>('#start')
+    const content = hero?.querySelector<HTMLElement>('.shell')
+    const path = hero?.querySelector<HTMLElement>('[data-hero-path]')
+    if (!hero || !content || !path) return
+
+    const scope = gsap.context(() => {}, hero)
+    const walkDistance = 210
+    const fadeStart = walkDistance + 140
+    const fadeDistance = 35
+    const minimumHold = 1000
+    const bufferedDistance = () => fadeStart + fadeDistance + window.innerHeight * 2
+
+    let timeline: gsap.core.Timeline | undefined
+    let trigger: ScrollTrigger | undefined
+    let walkingTimer: ReturnType<typeof setTimeout> | undefined
+    let holdTimer: ReturnType<typeof setTimeout> | undefined
+    let holdComplete = false
+    let pinDistance = bufferedDistance()
+    let previousDistance = 0
+    let frame = 0
+    let refreshFrame = 0
+
+    function idle() {
+      clearTimeout(walkingTimer)
+      if (path) delete path.dataset.walking
+    }
+
+    function cancelHold() {
+      clearTimeout(holdTimer)
+      holdTimer = undefined
+    }
+
+    function scheduleRefresh() {
+      if (refreshFrame) return
+      refreshFrame = requestAnimationFrame(() => {
+        refreshFrame = 0
+        ScrollTrigger.refresh()
+      })
+    }
+
+    function finishHold() {
+      holdTimer = undefined
+      if (!trigger?.isActive) return
+      holdComplete = true
+      const distance = trigger.scroll() - trigger.start
+      // Keep the scroll the visitor already used, and remove the unused buffer.
+      pinDistance = Math.max(fadeStart, distance) + fadeDistance
+      ScrollTrigger.refresh()
+    }
+
+    function syncStage(self: ScrollTrigger, animate: boolean) {
+      if (!hero || !path || !timeline) return
+      const distance = Math.max(0, self.scroll() - self.start)
+      if (distance < pinDistance) path.style.removeProperty('--hero-exit-progress')
+
+      if (distance < walkDistance) {
+        if (holdTimer !== undefined || holdComplete) {
+          cancelHold()
+          holdComplete = false
+          pinDistance = bufferedDistance()
+          scheduleRefresh()
+        }
+        const atStart = distance < 1
+        hero.dataset.heroStage = atStart ? 'ready' : 'walk'
+        timeline.progress(distance / walkDistance / 2)
+        if (animate && !atStart && distance !== previousDistance) {
+          path.dataset.walking = 'true'
+          path.dataset.reverse = String(distance < previousDistance)
+          clearTimeout(walkingTimer)
+          walkingTimer = setTimeout(idle, 140)
+        } else if (atStart) {
+          idle()
+          delete path.dataset.reverse
+        }
+      } else if (distance >= pinDistance) {
+        cancelHold()
+        if (hero.dataset.heroStage !== 'released') idle()
+        hero.dataset.heroStage = 'released'
+        timeline.progress(1)
+      } else if (document.documentElement.hasAttribute('data-section-jump')) {
+        idle()
+        cancelHold()
+        hero.dataset.heroStage = 'bypassing'
+        timeline.progress(1)
+      } else {
+        idle()
+        if (!holdComplete && holdTimer === undefined) holdTimer = setTimeout(finishHold, minimumHold)
+        const fadeProgress = holdComplete
+          ? gsap.utils.clamp(0, 1, (distance - (pinDistance - fadeDistance)) / fadeDistance)
+          : 0
+        hero.dataset.heroStage = fadeProgress > 0 ? 'transition' : 'dialogue'
+        timeline.progress(0.5 + fadeProgress / 2)
+      }
+      previousDistance = distance
+    }
+
+    function cushionFastScroll(event: WheelEvent) {
+      if (!trigger || holdComplete || event.ctrlKey || event.deltaY <= 0) return
+      const distance = trigger.scroll() - trigger.start
+      if (distance >= pinDistance) return
+      const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? window.innerHeight : 1
+      const expectedDistance = distance + event.deltaY * unit
+      if (expectedDistance > pinDistance - 100) {
+        pinDistance = expectedDistance + window.innerHeight
+        ScrollTrigger.refresh()
+      }
+    }
+
+    function release() {
+      cancelHold()
+      cancelAnimationFrame(refreshFrame)
+      refreshFrame = 0
+      scope.revert()
+      timeline = undefined
+      trigger = undefined
+      idle()
+      holdComplete = false
+      pinDistance = bufferedDistance()
+      previousDistance = 0
+      if (hero) {
+        delete hero.dataset.heroIntro
+        delete hero.dataset.heroStage
+      }
+      if (path) {
+        delete path.dataset.reverse
+        path.style.removeProperty('--hero-exit-progress')
+      }
+    }
+
+    function measure() {
+      if (!hero || !content || !path) return
+      const styles = getComputedStyle(hero)
+      const heroHeight = content.getBoundingClientRect().height + parseFloat(styles.paddingTop) + parseFloat(styles.paddingBottom)
+      const fits = heroHeight <= window.innerHeight
+      if (fits && !trigger) {
+        hero.dataset.heroIntro = ''
+        scope.add(() => {
+          timeline = gsap.timeline({ paused: true, defaults: { ease: 'none' } })
+            .fromTo(path, { '--journey-progress': 0 }, { '--journey-progress': 0.5, duration: 0.5 })
+            .fromTo(path, { '--hero-dialogue-opacity': 1 }, { '--hero-dialogue-opacity': 0, duration: 0.5 })
+          trigger = ScrollTrigger.create({
+            id: 'hero-intro',
+            trigger: hero,
+            start: 'top top',
+            end: () => '+=' + pinDistance,
+            pin: true,
+            pinSpacing: true,
+            refreshPriority: 1,
+            onUpdate: self => syncStage(self, true),
+            onRefresh: self => syncStage(self, false),
+          })
+        })
+        ScrollTrigger.sort()
+        ScrollTrigger.refresh()
+      } else if (!fits && trigger) {
+        release()
+        ScrollTrigger.refresh()
+      }
+    }
+
+    function scheduleMeasure() {
+      if (frame) return
+      frame = requestAnimationFrame(() => {
+        frame = 0
+        measure()
+      })
+    }
+
+    const observer = new ResizeObserver(scheduleMeasure)
+    observer.observe(content)
+    window.addEventListener('resize', scheduleMeasure)
+    window.addEventListener('wheel', cushionFastScroll, { passive: true })
+    measure()
+
+    return () => {
+      cancelAnimationFrame(frame)
+      observer.disconnect()
+      window.removeEventListener('resize', scheduleMeasure)
+      window.removeEventListener('wheel', cushionFastScroll)
+      if (trigger) {
+        release()
+        ScrollTrigger.refresh()
+      }
+    }
+  })
+}
+
 export function Journey() {
   useGSAP(() => {
     const section = document.querySelector<HTMLElement>('[data-quests]')
@@ -14,11 +203,11 @@ export function Journey() {
     const viewport = section?.querySelector<HTMLElement>('[data-quest-viewport]')
     const track = section?.querySelector<HTMLElement>('[data-quest-track]')
     const media = gsap.matchMedia()
+    addHeroIntro(media)
 
     media.add('(min-width: 1024px) and (min-height: 600px) and (pointer: fine) and (prefers-reduced-motion: no-preference)', () => {
       if (!section || !pin || !viewport || !track) return
-      const header = document.querySelector<HTMLElement>('.site-header')
-      const topOffset = () => (header?.offsetHeight ?? 0) + 16
+      const topInset = 16
       const distance = () => Math.max(0, track.scrollWidth - viewport.clientWidth)
       const runway = () => Math.max(720, distance() * 1.5)
       const landscape = pin.querySelector<HTMLElement>('.quest-landscape')
@@ -65,7 +254,7 @@ export function Journey() {
         section.dataset.horizontal = ''
         const pinTop = pin.getBoundingClientRect().top
         const contentBottom = viewport.getBoundingClientRect().bottom + parseFloat(getComputedStyle(pin).paddingBottom)
-        const fits = distance() > 0 && contentBottom - pinTop + topOffset() + 12 <= window.innerHeight
+        const fits = distance() > 0 && contentBottom - pinTop + topInset + 12 <= window.innerHeight
         if (!fits) {
           stackQuests()
           return
@@ -79,7 +268,7 @@ export function Journey() {
                 ease: 'none',
                 scrollTrigger: {
                   trigger: pin,
-                  start: () => 'top top+=' + topOffset(),
+                  start: 'top top+=' + topInset,
                   end: () => '+=' + runway(),
                   pin: true,
                   pinSpacing: true,
@@ -136,7 +325,6 @@ export function Journey() {
       document.fonts.addEventListener('loadingdone', scheduleMeasure)
       void document.fonts.ready.then(scheduleMeasure)
       const observer = new ResizeObserver(scheduleMeasure)
-      if (header) observer.observe(header)
       observer.observe(viewport)
       measure()
 
@@ -177,13 +365,15 @@ export function Journey() {
   useEffect(() => {
     const preference = window.matchMedia('(prefers-reduced-motion: no-preference)')
     const paths = Array.from(document.querySelectorAll<HTMLElement>('[data-path]'))
-    const header = document.querySelector<HTMLElement>('.site-header')
+    const heroPath = document.querySelector('[data-hero-path]')
+    const hero = heroPath?.closest<HTMLElement>('#start')
     let lastY = window.scrollY
     let frame = 0
     let stop: ReturnType<typeof setTimeout> | undefined
 
     function idle() {
       for (const path of paths) {
+        if (path === heroPath && hero?.dataset.heroStage !== 'released') continue
         if (!path.closest('[data-horizontal]')) delete path.dataset.walking
       }
     }
@@ -194,8 +384,8 @@ export function Journey() {
       const y = window.scrollY
       const moving = y !== lastY
       const maxScroll = document.documentElement.scrollHeight - window.innerHeight
-      const headerHeight = header?.offsetHeight ?? 0
       for (const path of paths) {
+        if (path === heroPath && hero?.dataset.heroStage !== 'released') continue
         if (path.closest('[data-horizontal]')) continue
         const rect = path.getBoundingClientRect()
         if (rect.bottom < 0 || rect.top > window.innerHeight) {
@@ -203,11 +393,14 @@ export function Journey() {
           continue
         }
         const start = Math.max(0, y + rect.bottom - window.innerHeight)
-        const end = Math.min(maxScroll, y + rect.top - headerHeight)
-        const progress = gsap.utils.clamp(0, 1, (y - start) / Math.max(1, end - start))
-        path.style.setProperty('--journey-progress', String(progress))
-        if (path.querySelector('.dialogue')) path.dataset.departed = String(progress > 0.1)
-        if (moving) {
+        const end = Math.min(maxScroll, y + rect.top)
+        const property = path === heroPath ? '--hero-exit-progress' : '--journey-progress'
+        const progress = path === heroPath && hero
+          ? gsap.utils.clamp(0, 0.5, -hero.getBoundingClientRect().top / 560)
+          : gsap.utils.clamp(0, 1, (y - start) / Math.max(1, end - start))
+        const previous = Number(path.style.getPropertyValue(property))
+        path.style.setProperty(property, String(progress))
+        if (moving && (path !== heroPath || progress !== previous)) {
           path.dataset.walking = 'true'
           path.dataset.reverse = String(y < lastY)
         }
@@ -226,9 +419,8 @@ export function Journey() {
     function reset() {
       idle()
       for (const path of paths) {
-        path.style.removeProperty('--journey-progress')
+        path.style.removeProperty(path === heroPath ? '--hero-exit-progress' : '--journey-progress')
         delete path.dataset.reverse
-        delete path.dataset.departed
       }
       onScroll()
     }

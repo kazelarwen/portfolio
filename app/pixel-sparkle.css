@@ -1,0 +1,29 @@
+.pixel-sparkle {
+  display: block;
+  width: 16px;
+  height: 16px;
+  background: url('/sprites/sparkle-4frames.png') -32px 0 / 64px 16px no-repeat;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.pixel-sparkle[data-ambient] { opacity: .58; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .pixel-sparkle[data-ambient] {
+    animation: ambient-sparkle var(--sparkle-period) steps(1, end) infinite;
+    animation-delay: calc(var(--sparkle-delay) + var(--sparkle-scene-offset, 0s));
+  }
+}
+
+@keyframes ambient-sparkle {
+  0%, 26%, 100% { background-position-x: 0; opacity: .48; }
+  4%, 21% { background-position-x: -16px; opacity: .6; }
+  8%, 16% { background-position-x: -32px; opacity: .76; }
+  12% { background-position-x: -48px; opacity: .83; }
+}
+
+@keyframes pixel-sparkle-burst {
+  from { background-position-x: 0; }
+  to { background-position-x: -48px; }
+}

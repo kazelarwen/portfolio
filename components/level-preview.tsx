@@ -1,3 +1,5 @@
+import { PixelSparkle } from '@/components/pixel-sparkle'
+
 const scenes = {
   Build: <span className="level-terminal pixel">
     <span className="terminal-bar" />
@@ -18,8 +20,8 @@ export function LevelPreview({ title }: { title: keyof typeof scenes }) {
   return <div className="level-preview" aria-hidden="true">
     <div className="level-scene">
       {scenes[title]}
-      <span className="level-sparkle" />
-      <span className="level-sparkle level-sparkle-small" />
+      <PixelSparkle className="level-sparkle" />
+      <PixelSparkle className="level-sparkle level-sparkle-small" />
     </div>
   </div>
 }

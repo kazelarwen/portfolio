@@ -46,6 +46,17 @@
 .candy-clouds .cloud-far { top: 35px; }
 .candy-grove .flag-east { --candy-scale: 1; }
 
+.hero-clouds { position: absolute; z-index: -1; inset: 0 0 auto; height: 94px; pointer-events: none; }
+.hero-clouds .candy-prop { top: 30px; bottom: auto; opacity: .62; }
+.hero-clouds .cloud-high { top: 8px; }
+.hero-clouds .cloud-far { top: 22px; left: 87%; }
+
+@media (max-width: 767px) {
+  .hero-clouds .candy-prop { --candy-scale: 1; top: 13px; }
+  .hero-clouds .cloud-high { top: 2px; }
+  .hero-clouds .cloud-far { top: 12px; }
+}
+
 .candy-ground {
   position: absolute;
   z-index: 1;
@@ -66,7 +77,7 @@
   position: absolute;
   z-index: 2;
   bottom: calc(var(--ground-height) - 4px);
-  left: calc(var(--walk-inset) + (100% - var(--sprite-size) - 2 * var(--walk-inset)) * var(--journey-progress, 0));
+  left: calc(var(--walk-inset) + (100% - var(--sprite-size) - 2 * var(--walk-inset)) * (var(--journey-progress, 0) + var(--hero-exit-progress, 0)));
 }
 
 .sprite {
@@ -77,15 +88,15 @@
 }
 
 .dialogue {
+  display: none;
   position: absolute;
-  z-index: 1;
   bottom: calc(100% + 8px);
-  left: -16px;
+  left: 50%;
+  translate: -50% 0;
   width: max-content;
-  max-width: min(230px, 78cqw);
   padding: 5px 9px;
-  color: var(--ink);
-  background: var(--surface);
+  color: var(--bg);
+  background: var(--ink);
   border: 1px solid var(--accent);
   box-shadow: 3px 3px 0 var(--deep);
   font-size: 16px;
@@ -95,15 +106,36 @@
   content: '';
   position: absolute;
   top: 100%;
-  left: 40px;
+  left: calc(50% - 3px);
   width: 7px;
-  height: 7px;
-  background: var(--surface);
+  height: 6px;
+  background: var(--ink);
   border-right: 1px solid var(--accent);
   border-bottom: 1px solid var(--accent);
 }
 
-[data-walking] .dialogue, [data-departed="true"] .dialogue { visibility: hidden; }
+.hero:not([data-hero-intro]) [data-hero-path] .sprite { animation: none; }
+.hero:is([data-hero-stage="ready"], [data-hero-stage="dialogue"], [data-hero-stage="transition"]) .sprite-position { z-index: 4; }
+.hero:is([data-hero-stage="dialogue"], [data-hero-stage="transition"]) .dialogue-hint {
+  display: block;
+  opacity: var(--hero-dialogue-opacity, 1);
+}
+.dialogue-opening {
+  left: -16px;
+  translate: none;
+  max-width: min(230px, 78cqw);
+  color: var(--ink);
+  background: var(--surface);
+}
+.dialogue-opening::after { left: 40px; background: var(--surface); }
+.hero:not([data-hero-intro]) .dialogue-opening,
+.hero[data-hero-stage="ready"] .dialogue-opening { display: block; }
+.dialogue-text {
+  display: block;
+  animation: dialogue-type .36s steps(20, end) both;
+}
+
+@keyframes dialogue-type { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
 
 .candy-foreground { z-index: 3; }
 .candy-foreground .candy-prop {
@@ -111,17 +143,13 @@
   bottom: calc(var(--ground-height) - 3px);
 }
 
-.candy-sparkle {
-  position: absolute;
-  width: 16px;
-  height: 16px;
-  background: url('/sprites/level-sparkle.png') -32px 0 / 64px 16px no-repeat;
-  image-rendering: pixelated;
-}
-
-.sparkle-west { left: 23%; top: 73px; }
-.sparkle-middle { left: 60%; top: 57px; }
-.sparkle-east { left: 86%; top: 73px; }
+.candy-sparkle { position: absolute; }
+.sparkle-west { left: 23%; top: 73px; --sparkle-period: 5.2s; --sparkle-delay: -.4s; }
+.sparkle-middle { left: 60%; top: 57px; --sparkle-period: 6.3s; --sparkle-delay: -2.8s; }
+.sparkle-east { left: 86%; top: 73px; --sparkle-period: 7.1s; --sparkle-delay: -5.4s; }
+.levels { --sparkle-scene-offset: -1.7s; }
+.quests { --sparkle-scene-offset: -3.1s; }
+.contact { --sparkle-scene-offset: -4.3s; }
 
 @container (max-width: 760px) {
   .candy-grove .grove-extra, .candy-foreground .detail-extra { display: none; }

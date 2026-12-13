@@ -48,7 +48,7 @@
   padding-bottom: 94px;
 }
 [data-horizontal] .quest-content { position: relative; z-index: 1; }
-[data-horizontal] .quest-heading { margin-bottom: 11px; }
+[data-horizontal] .quest-heading { margin-bottom: 28px; }
 [data-horizontal] .quest-heading .stage-title { font-size: clamp(37px, 4vw, 49px); }
 [data-horizontal] .quest-scroll { display: flex; }
 [data-horizontal] .quest-viewport { overflow: clip; container-type: inline-size; }

@@ -53,7 +53,7 @@ export const quests: Quest[] = [
     problem: 'The visual design needed to evoke Philippine roads and keep the character, pickups, and health display easy to recognize during play.',
     contribution: 'Designed pixel-art assets, including the main female character, water bottle, and health bar, and contributed to the game’s interface and visual consistency.',
     result: 'An endless arcade game where players dodge vehicles, collect items, and aim for high scores.',
-    tools: ['LibreSprite'],
+    tools: ['LibreSprite', 'Figma', 'Godot Engine'],
     technology: 'Godot and GDScript',
     image: '/images/greenlight.png',
     alt: 'Greenlight gameplay screenshot from its official itch.io listing',
