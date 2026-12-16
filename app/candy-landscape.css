@@ -7,7 +7,7 @@
   pointer-events: none;
 }
 
-.hero .journey-path { margin-top: clamp(28px, 5vw, 68px); }
+.hero .journey-path { flex-shrink: 0; margin-top: var(--hero-landscape-gap); }
 .levels .journey-path { margin-top: 35px; }
 
 .candy-scenery {
@@ -46,7 +46,7 @@
 .candy-clouds .cloud-far { top: 35px; }
 .candy-grove .flag-east { --candy-scale: 1; }
 
-.hero-clouds { position: absolute; z-index: -1; inset: 0 0 auto; height: 94px; pointer-events: none; }
+.hero-clouds { position: absolute; z-index: -1; inset: var(--hero-cloud-offset) 0 auto; height: var(--hero-cloud-height); pointer-events: none; }
 .hero-clouds .candy-prop { top: 30px; bottom: auto; opacity: .62; }
 .hero-clouds .cloud-high { top: 8px; }
 .hero-clouds .cloud-far { top: 22px; left: 87%; }
@@ -114,12 +114,21 @@
   border-bottom: 1px solid var(--accent);
 }
 
-.hero:not([data-hero-intro]) [data-hero-path] .sprite { animation: none; }
+.hero:not([data-hero-intro]) [data-hero-path]:not([data-walking]) .sprite { animation: none; }
 .hero:is([data-hero-stage="ready"], [data-hero-stage="dialogue"], [data-hero-stage="transition"]) .sprite-position { z-index: 4; }
 .hero:is([data-hero-stage="dialogue"], [data-hero-stage="transition"]) .dialogue-hint {
   display: block;
   opacity: var(--hero-dialogue-opacity, 1);
 }
+.contact [data-greeting] .sprite-position { z-index: 4; }
+.contact [data-greeting] .dialogue-hint {
+  display: block;
+  padding: 3px 8px;
+  font-size: 15px;
+  line-height: 1.2;
+}
+.contact [data-greeting] .dialogue-text { animation: none; }
+
 .dialogue-opening {
   left: -16px;
   translate: none;
@@ -128,8 +137,17 @@
   background: var(--surface);
 }
 .dialogue-opening::after { left: 40px; background: var(--surface); }
-.hero:not([data-hero-intro]) .dialogue-opening,
-.hero[data-hero-stage="ready"] .dialogue-opening { display: block; }
+.hero:not([data-hero-intro]) [data-hero-path]:not([data-hero-walked]) .dialogue-opening,
+.hero[data-hero-stage="ready"] .contact [data-greeting] .sprite-position { z-index: 4; }
+.contact [data-greeting] .dialogue-hint {
+  display: block;
+  padding: 3px 8px;
+  font-size: 15px;
+  line-height: 1.2;
+}
+.contact [data-greeting] .dialogue-text { animation: none; }
+
+.dialogue-opening { display: block; }
 .dialogue-text {
   display: block;
   animation: dialogue-type .36s steps(20, end) both;

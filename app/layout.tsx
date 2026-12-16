@@ -5,7 +5,7 @@ import './globals.css'
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' })
 const space = Space_Grotesk({ subsets: ['latin'], variable: '--font-space', display: 'swap' })
 const pixel = Pixelify_Sans({ subsets: ['latin'], variable: '--font-pixel', display: 'swap' })
-const title = 'Kazel Tuazon | Portfolio Quest'
+const title = 'Kazel Tuazon | Portfolio'
 const description = 'Explore the design, front-end development, and leadership work of Kazel Tuazon, a Computer Science student at Cavite State University.'
 const siteUrl = process.env.SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? 'https://' + process.env.VERCEL_PROJECT_PRODUCTION_URL : undefined)
 

@@ -66,6 +66,10 @@ export function HeroClouds() {
   return <div className="hero-clouds" aria-hidden="true"><CandySprites sprites={clouds} /></div>
 }
 
+export function DialogueBubble({ children }: { children: string }) {
+  return <span className="dialogue dialogue-hint pixel"><span className="dialogue-text">{children}</span></span>
+}
+
 export function JourneyPath({ greeting, dialogue, openingDialogue, variant }: {
   greeting?: boolean
   dialogue?: string
@@ -81,7 +85,7 @@ export function JourneyPath({ greeting, dialogue, openingDialogue, variant }: {
       <div className="sprite-position">
         <div className="sprite" />
         {openingDialogue && <span className="dialogue dialogue-opening pixel">{openingDialogue}</span>}
-        {dialogue && <span className="dialogue dialogue-hint pixel"><span className="dialogue-text">{dialogue}</span></span>}
+        {dialogue && <DialogueBubble>{dialogue}</DialogueBubble>}
       </div>
       <div className="candy-foreground"><CandySprites sprites={smallCandy} /></div>
       <PixelSparkle className="candy-sparkle sparkle-west" ambient />

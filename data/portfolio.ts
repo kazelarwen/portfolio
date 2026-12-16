@@ -7,7 +7,7 @@ export const socials = [
 export const levels = [
   { title: 'Build' as const, description: 'Front-end development, implementation, and deployment.', groups: [
     { label: 'Front end', items: ['HTML', 'CSS', 'Tailwind CSS', 'React', 'Next.js', 'TypeScript'] },
-    { label: 'Development & deployment', items: ['Java', 'PHP', 'MySQL', 'Git', 'GitHub', 'Vercel'] },
+    { label: 'Development & deployment', items: ['Java', 'PHP', 'MySQL', 'Git', 'GitHub', 'Vercel', 'Godot'] },
   ] },
   { title: 'Design' as const, description: 'Interface design, creative production, and visual communication.', groups: [
     { label: 'Interface', items: ['UI/UX Design', 'Figma', 'Wireframing', 'Prototyping'] },

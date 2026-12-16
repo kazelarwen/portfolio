@@ -1,19 +1,54 @@
 .quests { background: var(--bg); }
 
 .quest-heading { display: flex; justify-content: space-between; align-items: end; gap: 12px; margin-bottom: 23px; }
-.quest-scroll, .quest-progress { display: none; }
-.quest-scroll { align-items: center; gap: 6px; color: var(--muted); font-size: 17px; }
+.quest-character-dialogue, .quest-progress { display: none; }
 .quest-track { display: grid; gap: 102px; }
 .quest-card {
   display: flex;
   justify-self: center;
   width: min(100%, 400px);
   min-width: 0;
+}
+.quest-card-inner {
+  display: flex;
+  position: relative;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
   border: 2px solid #bf9cf5;
   box-shadow: 5px 6px 0 #7443bc;
   background: #321c52;
 }
-.quest-card article { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+.quest-card:is([data-quest-hover], :focus-within:has(:focus-visible)) .quest-card-inner {
+  border-color: #d9bbff;
+  box-shadow: 6px 9px 0 #8050c8;
+}
+
+.quest-card-inner .quest-sparkle {
+  position: absolute;
+  z-index: 1;
+  translate: -50% -50%;
+  width: var(--quest-sparkle-size);
+  height: var(--quest-sparkle-size);
+  background-size: calc(4 * var(--quest-sparkle-size)) var(--quest-sparkle-size);
+  opacity: 0;
+}
+
+.quest-sparkle-large { --quest-sparkle-size: 32px; }
+.quest-sparkle-small { --quest-sparkle-size: 24px; }
+.quest-sparkle[data-quest-edge="top"] { top: 6px; left: var(--quest-sparkle-along); }
+.quest-sparkle[data-quest-edge="right"] { top: var(--quest-sparkle-along); left: calc(100% - 6px); }
+.quest-sparkle[data-quest-edge="bottom"] { top: calc(100% - 6px); left: var(--quest-sparkle-along); }
+.quest-sparkle[data-quest-edge="left"] { top: var(--quest-sparkle-along); left: 6px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .quest-card-inner { transition: translate 220ms ease, border-color 220ms ease, box-shadow 220ms ease; }
+  .quest-card:is([data-quest-hover], :focus-within:has(:focus-visible)) .quest-card-inner { translate: 0 -4px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quest-card-inner .quest-sparkle { visibility: hidden; }
+}
 .quest-image {
   position: relative;
   aspect-ratio: 16 / 10;
@@ -43,6 +78,9 @@
 .quest-landscape { margin-inline: var(--gutter); }
 
 [data-horizontal] .quest-pin {
+  --sprite-size: 64px;
+  --ground-height: 48px;
+  --quest-sprite-left: calc(9% + 71% * var(--quest-walk-progress, 0));
   position: relative;
   isolation: isolate;
   padding-bottom: 94px;
@@ -50,8 +88,13 @@
 [data-horizontal] .quest-content { position: relative; z-index: 1; }
 [data-horizontal] .quest-heading { margin-bottom: 28px; }
 [data-horizontal] .quest-heading .stage-title { font-size: clamp(37px, 4vw, 49px); }
-[data-horizontal] .quest-scroll { display: flex; }
-[data-horizontal] .quest-viewport { overflow: clip; container-type: inline-size; }
+[data-horizontal] .quest-viewport {
+  container-type: inline-size;
+  overflow: clip;
+  /* Leave room above and below the cards while keeping both track edges clipped. */
+  overflow-clip-margin: 18px;
+  clip-path: inset(-18px 0);
+}
 [data-horizontal] .quest-track {
   display: flex;
   align-items: stretch;
@@ -95,7 +138,8 @@
   inset: 0;
   z-index: 0;
   margin: 0;
-  --ground-height: 48px;
+  --sprite-size: inherit;
+  --ground-height: inherit;
 }
 [data-horizontal] .quest-landscape .candy-scenery { height: 100%; }
 [data-horizontal] .quest-landscape .candy-hills {
@@ -121,13 +165,31 @@
 [data-horizontal] .quest-landscape .candy-ground { grid-template-columns: 1fr; }
 [data-horizontal] .quest-landscape .candy-ground span:first-child,
 [data-horizontal] .quest-landscape .candy-ground span:last-child { display: none; }
-[data-horizontal] .quest-landscape .sprite-position {
-  left: calc(9% + 71% * var(--quest-progress, 0));
-  z-index: 4;
+[data-horizontal] :is(.quest-landscape .sprite-position, .quest-character-dialogue) {
+  left: var(--quest-sprite-left);
+}
+[data-horizontal] .quest-landscape .sprite-position { z-index: 4; }
+[data-horizontal][data-quest-dialogue][data-quest-sprite-visible] .quest-character-dialogue {
+  display: block;
+  z-index: 3;
+  width: var(--sprite-size);
+  height: var(--sprite-size);
+  pointer-events: none;
+}
+.quest-character-dialogue .dialogue-hint {
+  display: block;
+  bottom: calc(100% + 4px);
+  padding: 2px 8px;
+  font-size: 15px;
+  line-height: 1.2;
+  opacity: var(--quest-dialogue-opacity, 1);
 }
 
 @media (max-height: 820px) {
-  [data-horizontal] .quest-pin { padding-bottom: 90px; }
+  [data-horizontal] .quest-pin {
+  --sprite-size: 64px;
+  --ground-height: 48px;
+  --quest-sprite-left: calc(9% + 71% * var(--quest-walk-progress, 0)); padding-bottom: 90px; }
   [data-horizontal] .quest-heading { margin-bottom: 7px; }
   [data-horizontal] .quest-track { padding-block: 9px 11px; }
   [data-horizontal] .quest-image { aspect-ratio: 8 / 3; }

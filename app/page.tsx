@@ -105,7 +105,7 @@ export default function Home() {
             <p className="pixel eyebrow"><Send size={17} aria-hidden /> Final stage</p>
             <h2 id="contact-title">Let’s work<br /> together.</h2>
             <SocialLinks />
-            <JourneyPath greeting />
+            <JourneyPath greeting dialogue="hire me!" />
           </div>
           <ContactForm />
         </div>

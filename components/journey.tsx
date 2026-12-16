@@ -10,7 +10,7 @@ gsap.registerPlugin(useGSAP, ScrollTrigger)
 function addHeroIntro(media: gsap.MatchMedia) {
   media.add('(min-width: 1024px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)', () => {
     const hero = document.querySelector<HTMLElement>('#start')
-    const content = hero?.querySelector<HTMLElement>('.shell')
+    const content = hero?.querySelector<HTMLElement>('.hero-grid')
     const path = hero?.querySelector<HTMLElement>('[data-hero-path]')
     if (!hero || !content || !path) return
 
@@ -23,6 +23,7 @@ function addHeroIntro(media: gsap.MatchMedia) {
 
     let timeline: gsap.core.Timeline | undefined
     let trigger: ScrollTrigger | undefined
+    let arrival: gsap.core.Tween | undefined
     let walkingTimer: ReturnType<typeof setTimeout> | undefined
     let holdTimer: ReturnType<typeof setTimeout> | undefined
     let holdComplete = false
@@ -34,6 +35,11 @@ function addHeroIntro(media: gsap.MatchMedia) {
     function idle() {
       clearTimeout(walkingTimer)
       if (path) delete path.dataset.walking
+    }
+
+    function cancelArrival() {
+      arrival?.kill()
+      arrival = undefined
     }
 
     function cancelHold() {
@@ -65,6 +71,7 @@ function addHeroIntro(media: gsap.MatchMedia) {
       if (distance < pinDistance) path.style.removeProperty('--hero-exit-progress')
 
       if (distance < walkDistance) {
+        cancelArrival()
         if (holdTimer !== undefined || holdComplete) {
           cancelHold()
           holdComplete = false
@@ -84,16 +91,35 @@ function addHeroIntro(media: gsap.MatchMedia) {
           delete path.dataset.reverse
         }
       } else if (distance >= pinDistance) {
+        cancelArrival()
         cancelHold()
         if (hero.dataset.heroStage !== 'released') idle()
         hero.dataset.heroStage = 'released'
         timeline.progress(1)
       } else if (document.documentElement.hasAttribute('data-section-jump')) {
+        cancelArrival()
         idle()
         cancelHold()
         hero.dataset.heroStage = 'bypassing'
         timeline.progress(1)
-      } else {
+      } else if (!arrival) {
+        // A single wheel tick can cross the entire walking range.
+        if (animate && previousDistance < walkDistance && timeline.progress() < 0.5) {
+          idle()
+          hero.dataset.heroStage = 'walk'
+          path.dataset.walking = 'true'
+          path.dataset.reverse = 'false'
+          arrival = timeline.tweenTo(timeline.duration() / 2, {
+            duration: Math.max(0.12, (0.5 - timeline.progress()) * 0.48),
+            ease: 'power1.out',
+            onComplete: () => {
+              arrival = undefined
+              syncStage(self, false)
+            },
+          })
+          previousDistance = distance
+          return
+        }
         idle()
         if (!holdComplete && holdTimer === undefined) holdTimer = setTimeout(finishHold, minimumHold)
         const fadeProgress = holdComplete
@@ -118,6 +144,7 @@ function addHeroIntro(media: gsap.MatchMedia) {
     }
 
     function release() {
+      cancelArrival()
       cancelHold()
       cancelAnimationFrame(refreshFrame)
       refreshFrame = 0
@@ -140,9 +167,10 @@ function addHeroIntro(media: gsap.MatchMedia) {
 
     function measure() {
       if (!hero || !content || !path) return
-      const styles = getComputedStyle(hero)
-      const heroHeight = content.getBoundingClientRect().height + parseFloat(styles.paddingTop) + parseFloat(styles.paddingBottom)
-      const fits = heroHeight <= window.innerHeight
+      const { paddingTop, paddingBottom } = getComputedStyle(hero)
+      const landscapeHeight = path.getBoundingClientRect().height + parseFloat(getComputedStyle(path).marginTop)
+      const naturalHeight = content.getBoundingClientRect().height + landscapeHeight + parseFloat(paddingTop) + parseFloat(paddingBottom)
+      const fits = Math.round(naturalHeight) <= window.innerHeight
       if (fits && !trigger) {
         hero.dataset.heroIntro = ''
         scope.add(() => {
@@ -179,6 +207,7 @@ function addHeroIntro(media: gsap.MatchMedia) {
 
     const observer = new ResizeObserver(scheduleMeasure)
     observer.observe(content)
+    observer.observe(path)
     window.addEventListener('resize', scheduleMeasure)
     window.addEventListener('wheel', cushionFastScroll, { passive: true })
     measure()
@@ -211,6 +240,13 @@ export function Journey() {
       const distance = () => Math.max(0, track.scrollWidth - viewport.clientWidth)
       const runway = () => Math.max(720, distance() * 1.5)
       const landscape = pin.querySelector<HTMLElement>('.quest-landscape')
+      const sprite = landscape?.querySelector('.sprite')
+      const dialogueFadeStart = 0.06
+      const dialogueEnd = 0.10
+      const introObserver = new IntersectionObserver(([entry]) => {
+        section.toggleAttribute('data-quest-sprite-visible', entry.intersectionRatio >= 0.6)
+      }, { threshold: 0.6 })
+      if (sprite) introObserver.observe(sprite)
       const counter = pin.querySelector('[data-quest-number]')
       const questCount = track.children.length
       const rail = gsap.context(() => {}, section)
@@ -218,35 +254,47 @@ export function Journey() {
       let frame = 0
       let focusFrame = 0
       let mounted = true
-      let previousProgress = 0
+      let previousWalkProgress = 0
       let walkingTimer: ReturnType<typeof setTimeout> | undefined
 
       function syncScene(progress: number, walking: boolean) {
+        const walkProgress = gsap.utils.clamp(0, 1, (progress - dialogueEnd) / (1 - dialogueEnd))
+        const fade = gsap.utils.clamp(0, 1, (progress - dialogueFadeStart) / (dialogueEnd - dialogueFadeStart))
         section?.style.setProperty('--quest-progress', String(progress))
+        section?.style.setProperty('--quest-walk-progress', String(walkProgress))
+        section?.style.setProperty('--quest-dialogue-opacity', String(1 - fade))
+        section?.toggleAttribute('data-quest-dialogue', progress < dialogueEnd)
         if (counter) {
           const active = String(Math.min(questCount, 1 + Math.floor(progress * questCount))).padStart(2, '0')
           if (counter.textContent !== active) counter.textContent = active
         }
-        if (landscape && walking && Math.abs(progress - previousProgress) > 0.0001) {
+        if (landscape && walkProgress === 0) {
+          clearTimeout(walkingTimer)
+          delete landscape.dataset.walking
+          delete landscape.dataset.reverse
+        } else if (landscape && walking && Math.abs(walkProgress - previousWalkProgress) > 0.0001) {
           landscape.dataset.walking = 'true'
-          landscape.dataset.reverse = String(progress < previousProgress)
+          landscape.dataset.reverse = String(walkProgress < previousWalkProgress)
           clearTimeout(walkingTimer)
           walkingTimer = setTimeout(() => delete landscape.dataset.walking, 180)
         }
-        previousProgress = progress
+        previousWalkProgress = walkProgress
       }
 
       function stackQuests() {
         rail.revert()
         trigger = undefined
         section?.removeAttribute('data-horizontal')
+        section?.removeAttribute('data-quest-dialogue')
         section?.style.removeProperty('--quest-progress')
+        section?.style.removeProperty('--quest-walk-progress')
+        section?.style.removeProperty('--quest-dialogue-opacity')
         clearTimeout(walkingTimer)
         if (landscape) {
           delete landscape.dataset.walking
           delete landscape.dataset.reverse
         }
-        previousProgress = 0
+        previousWalkProgress = 0
       }
 
       function measure() {
@@ -330,6 +378,8 @@ export function Journey() {
 
       return () => {
         mounted = false
+        introObserver.disconnect()
+        section.removeAttribute('data-quest-sprite-visible')
         cancelAnimationFrame(focusFrame)
         cancelAnimationFrame(frame)
         observer.disconnect()
@@ -364,6 +414,7 @@ export function Journey() {
 
   useEffect(() => {
     const preference = window.matchMedia('(prefers-reduced-motion: no-preference)')
+    const heroPointer = window.matchMedia('(hover: hover) and (pointer: fine)')
     const paths = Array.from(document.querySelectorAll<HTMLElement>('[data-path]'))
     const heroPath = document.querySelector('[data-hero-path]')
     const hero = heroPath?.closest<HTMLElement>('#start')
@@ -371,9 +422,13 @@ export function Journey() {
     let frame = 0
     let stop: ReturnType<typeof setTimeout> | undefined
 
+    function introControls(path: HTMLElement) {
+      return path === heroPath && hero?.hasAttribute('data-hero-intro') && hero.dataset.heroStage !== 'released'
+    }
+
     function idle() {
       for (const path of paths) {
-        if (path === heroPath && hero?.dataset.heroStage !== 'released') continue
+        if (introControls(path)) continue
         if (!path.closest('[data-horizontal]')) delete path.dataset.walking
       }
     }
@@ -385,7 +440,8 @@ export function Journey() {
       const moving = y !== lastY
       const maxScroll = document.documentElement.scrollHeight - window.innerHeight
       for (const path of paths) {
-        if (path === heroPath && hero?.dataset.heroStage !== 'released') continue
+        const isHero = path === heroPath
+        if (introControls(path) || (isHero && !heroPointer.matches)) continue
         if (path.closest('[data-horizontal]')) continue
         const rect = path.getBoundingClientRect()
         if (rect.bottom < 0 || rect.top > window.innerHeight) {
@@ -394,13 +450,16 @@ export function Journey() {
         }
         const start = Math.max(0, y + rect.bottom - window.innerHeight)
         const end = Math.min(maxScroll, y + rect.top)
-        const property = path === heroPath ? '--hero-exit-progress' : '--journey-progress'
-        const progress = path === heroPath && hero
+        const property = isHero ? '--hero-exit-progress' : '--journey-progress'
+        const progress = isHero && hero?.dataset.heroStage === 'released'
           ? gsap.utils.clamp(0, 0.5, -hero.getBoundingClientRect().top / 560)
           : gsap.utils.clamp(0, 1, (y - start) / Math.max(1, end - start))
         const previous = Number(path.style.getPropertyValue(property))
         path.style.setProperty(property, String(progress))
-        if (moving && (path !== heroPath || progress !== previous)) {
+        if (isHero && !hero?.hasAttribute('data-hero-intro')) {
+          path.toggleAttribute('data-hero-walked', progress > 0)
+        }
+        if (moving && (!isHero || progress !== previous)) {
           path.dataset.walking = 'true'
           path.dataset.reverse = String(y < lastY)
         }
@@ -421,6 +480,7 @@ export function Journey() {
       for (const path of paths) {
         path.style.removeProperty(path === heroPath ? '--hero-exit-progress' : '--journey-progress')
         delete path.dataset.reverse
+        delete path.dataset.heroWalked
       }
       onScroll()
     }
@@ -438,6 +498,7 @@ export function Journey() {
     window.addEventListener('resize', onScroll)
     onScroll()
     preference.addEventListener('change', reset)
+    heroPointer.addEventListener('change', reset)
     return () => {
       cancelAnimationFrame(frame)
       clearTimeout(stop)
@@ -445,6 +506,7 @@ export function Journey() {
       window.removeEventListener('scroll', onScroll)
       window.removeEventListener('resize', onScroll)
       preference.removeEventListener('change', reset)
+      heroPointer.removeEventListener('change', reset)
       idle()
     }
   }, [])
