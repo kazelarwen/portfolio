@@ -67,7 +67,8 @@ p, dd { line-height: 1.6; }
   max-height: max(0px, var(--hero-cloud-offset) + var(--hero-cloud-height) + var(--hero-landscape-gap) - var(--hero-top-padding));
 }
 .hero-grid { display: grid; flex-shrink: 0; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); align-items: center; gap: clamp(28px, 7vw, 112px); margin-block: auto; padding-right: 10px; }
-.hero h1 { margin: 15px 0 12px; font-size: clamp(44px, 6.1vw, 88px); letter-spacing: -.075em; line-height: .99; }
+.hero-copy { padding-top: 23.75px; }
+.hero h1 { margin: 15px 0 12px; font-size: clamp(44px, 6.1vw, 88px); letter-spacing: -.035em; line-height: .99; }
 .hero h1 span { color: var(--accent); }
 .hero-role { font-size: clamp(15px, 1.7vw, 20px); font-weight: 600; }
 .tagline { margin-top: 9px; font-size: clamp(15px, 1.5vw, 19px); color: var(--muted); }
@@ -187,6 +188,7 @@ footer { padding-block: 18px; background: var(--night); color: var(--muted); fon
   .hero .portrait { width: min(78%, 275px, 28svh); }
 }
 @media (max-width: 380px) {
+  .hero h1 { letter-spacing: -.06em; }
   .form-names { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) {

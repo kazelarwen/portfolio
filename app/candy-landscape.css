@@ -138,16 +138,7 @@
 }
 .dialogue-opening::after { left: 40px; background: var(--surface); }
 .hero:not([data-hero-intro]) [data-hero-path]:not([data-hero-walked]) .dialogue-opening,
-.hero[data-hero-stage="ready"] .contact [data-greeting] .sprite-position { z-index: 4; }
-.contact [data-greeting] .dialogue-hint {
-  display: block;
-  padding: 3px 8px;
-  font-size: 15px;
-  line-height: 1.2;
-}
-.contact [data-greeting] .dialogue-text { animation: none; }
-
-.dialogue-opening { display: block; }
+.hero[data-hero-intro][data-hero-stage="ready"] [data-hero-path] .dialogue-opening { display: block; }
 .dialogue-text {
   display: block;
   animation: dialogue-type .36s steps(20, end) both;

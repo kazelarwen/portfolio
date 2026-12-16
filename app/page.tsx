@@ -26,8 +26,7 @@ export default function Home() {
         <div className="shell">
           <div className="hero-grid">
             <div className="hero-copy">
-              <p className="pixel eyebrow"><span className="checkpoint" aria-hidden /> PLAYER 1 · READY</p>
-              <h1 id="hero-title">Kazel <span>Tuazon</span></h1>
+              <h1 id="hero-title" className="pixel">Kazel <span>Tuazon</span></h1>
               <p className="hero-role">UI/UX Designer &amp; Front-end Developer</p>
               <p className="tagline">Designing with purpose. Developing with precision.</p>
               <div className="actions">
